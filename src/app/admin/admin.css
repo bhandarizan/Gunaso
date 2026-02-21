@@ -1,0 +1,220 @@
+.admin-container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 2rem;
+}
+
+.admin-header h1 {
+    margin: 0;
+    font-size: 2rem;
+    color: var(--text-color);
+}
+
+.admin-header p {
+    margin: 0.5rem 0 0;
+    color: var(--text-muted);
+}
+
+.dashboard-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.metric-card {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--primary-color);
+}
+
+.metric-card.warning {
+    border-left-color: var(--warning);
+}
+
+.metric-card.success {
+    border-left-color: var(--success);
+}
+
+.metric-card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.metric-card p {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-color);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.filter-tabs {
+    display: flex;
+    background: var(--bg-color);
+    padding: 0.25rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+}
+
+.filter-tab {
+    background: transparent;
+    border: none;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    border-radius: calc(var(--radius) - 2px);
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.filter-tab.active {
+    background: var(--white);
+    color: var(--primary-color);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.complaints-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+.complaints-table th,
+.complaints-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.complaints-table th {
+    background: var(--bg-color);
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.issue-cell {
+    display: flex;
+    flex-direction: column;
+}
+
+.issue-cell span {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+
+.btn-action {
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.btn-action.resolve {
+    background: var(--primary-color);
+    color: var(--white);
+}
+
+.btn-action.reopen {
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+}
+
+.status-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-resolved {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-in-review {
+    background: #e0f2fe;
+    color: #0284c7;
+}
+
+.resolution-comparison {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.5rem;
+}
+
+.resolution-image {
+    flex: 1;
+    text-align: center;
+}
+
+.resolution-image img {
+    max-width: 100px;
+    max-height: 100px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-color);
+    margin-top: 0.25rem;
+}
+
+.resolution-note {
+    background: var(--bg-color);
+    padding: 0.5rem;
+    border-radius: var(--radius);
+    margin-top: 0.5rem;
+    font-style: italic;
+    font-size: 0.85rem;
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: #fff;
+    padding: 2rem;
+    border-radius: var(--radius);
+    width: 90%;
+    max-width: 500px;
+}
+
+@media (max-width: 768px) {
+    .table-responsive {
+        overflow-x: auto;
+    }
+}

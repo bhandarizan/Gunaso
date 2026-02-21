@@ -1,66 +1,44 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import "./page.css";
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
+    <div className="landing-page">
+      <section className="hero">
+        <div className="container hero-content">
+          <h1>Raise Your Voice for a Better Locality</h1>
           <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+            The easiest way to report issues, track their progresses, and
+            contribute to your community's development with Gunaso.
           </p>
+          <div className="hero-actions">
+            <Link href="/submit" className="btn btn-primary btn-lg">
+              Report an Issue
+            </Link>
+            <Link href="/dashboard" className="btn btn-outline btn-lg">
+              Track Status
+            </Link>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="features container">
+        <div className="feature-card">
+          <div className="feature-icon">📸</div>
+          <h3>Snap & Upload</h3>
+          <p>Take a photo of the issue and upload it with location details.</p>
         </div>
-      </main>
+        <div className="feature-card">
+          <div className="feature-icon">🔍</div>
+          <h3>Track Progress</h3>
+          <p>Get real-time updates as officials work on your complaint.</p>
+        </div>
+        <div className="feature-card">
+          <div className="feature-icon">✅</div>
+          <h3>Get Resolution</h3>
+          <p>Receive notification when the issue is resolved and closed.</p>
+        </div>
+      </section>
     </div>
   );
 }
