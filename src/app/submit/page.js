@@ -16,8 +16,13 @@ export default function SubmitComplaint() {
 
     useEffect(() => {
         const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
         if (!token) {
             window.location.href = '/login?redirect=/submit';
+        } else if (role === 'admin') {
+            window.location.href = '/admin';
+        } else if (role === 'official') {
+            window.location.href = '/official';
         } else {
             setCheckingAuth(false);
         }

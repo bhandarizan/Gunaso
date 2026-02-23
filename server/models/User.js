@@ -21,7 +21,7 @@ const userSchema = new mongoose.Schema({
     },
     role: {
         type: String,
-        enum: ['citizen', 'admin'],
+        enum: ['citizen', 'admin', 'official'],
         default: 'citizen'
     }
 }, { timestamps: true });
