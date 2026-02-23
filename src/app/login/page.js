@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useState , Suspense} from "react";
+import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import "./login.css";
 
- export function LoginForm() {
+export function LoginForm() {
     const searchParams = useSearchParams();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -31,7 +31,10 @@ import "./login.css";
 
                 alert("Login successful!");
                 const redirectParam = searchParams.get('redirect');
-                window.location.href = data.role === 'admin' ? '/admin' : (redirectParam || '/dashboard');
+                let targetUrl = redirectParam || '/dashboard';
+                if (data.role === 'admin') targetUrl = '/admin';
+                else if (data.role === 'official') targetUrl = '/official';
+                window.location.href = targetUrl;
             } else {
                 alert(data.message || "Invalid credentials");
                 setLoading(false);

@@ -40,6 +40,9 @@ const complaintSchema = new mongoose.Schema({
     },
     resolutionNote: {
         type: String
+    },
+    updatedBy: {
+        type: String
     }
 }, { timestamps: true });
 

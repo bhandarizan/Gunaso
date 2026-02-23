@@ -9,10 +9,20 @@ export default function Dashboard() {
 
     useEffect(() => {
         const userStr = localStorage.getItem('user');
-        if (!userStr) {
+        const role = localStorage.getItem('role');
+        if (!userStr || !role) {
             window.location.href = '/login';
             return;
         }
+
+        if (role === 'admin') {
+            window.location.href = '/admin';
+            return;
+        } else if (role === 'official') {
+            window.location.href = '/official';
+            return;
+        }
+
         const user = JSON.parse(userStr);
         const token = localStorage.getItem('token');
 
@@ -91,7 +101,7 @@ export default function Dashboard() {
 
                                     {complaint.resolutionNote && (
                                         <div className="resolution-note">
-                                            <strong>Admin Note:</strong> {complaint.resolutionNote}
+                                            <strong>Resolution Note:</strong> {complaint.resolutionNote}
                                         </div>
                                     )}
                                 </div>
