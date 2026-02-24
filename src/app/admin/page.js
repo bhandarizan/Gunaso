@@ -13,6 +13,11 @@ export default function AdminDashboard() {
 
     const [afterImageFile, setAfterImageFile] = useState(null);
 
+    // Official Creation State
+    const [newOfficialName, setNewOfficialName] = useState("");
+    const [newOfficialEmail, setNewOfficialEmail] = useState("");
+    const [newOfficialPassword, setNewOfficialPassword] = useState("");
+
     const handleImageUpload = (e) => {
         const file = e.target.files[0];
         if (file) {
@@ -27,7 +32,7 @@ export default function AdminDashboard() {
 
         // Guard: only admins may view this page
         if (!token || role !== 'admin') {
-            window.location.href = '/admin/login';
+            window.location.href = '/login';
             return;
         }
 
@@ -79,6 +84,54 @@ export default function AdminDashboard() {
         }
     };
 
+    const handleCreateOfficial = async (e) => {
+        e.preventDefault();
+        const token = localStorage.getItem('token');
+        try {
+            const res = await fetch('http://localhost:5000/api/admin/officials', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ name: newOfficialName, email: newOfficialEmail, password: newOfficialPassword })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert("Official created successfully!");
+                setNewOfficialName("");
+                setNewOfficialEmail("");
+                setNewOfficialPassword("");
+            } else {
+                alert(data.message || "Failed to create official");
+            }
+        } catch (error) {
+            console.error("Create Official Error:", error);
+            alert("Error connecting to server");
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (!confirm("Are you sure you want to delete this complaint?")) return;
+        const token = localStorage.getItem('token');
+        try {
+            const res = await fetch(`http://localhost:5000/api/complaints/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            if (res.ok) {
+                setComplaints(complaints.filter(c => c.id !== id));
+            } else {
+                alert("Failed to delete complaint");
+            }
+        } catch (error) {
+            console.error("Delete Error:", error);
+            alert("Error connecting to server");
+        }
+    };
+
     const openResolveModal = (id) => {
         setResolvingId(id);
         setAfterImageFile(null);
@@ -113,6 +166,18 @@ export default function AdminDashboard() {
                     <h3>Resolved</h3>
                     <p>{complaints.filter(c => c.status === "Resolved").length}</p>
                 </div>
+            </div>
+
+            <div className="complaints-section" style={{ marginBottom: '2rem' }}>
+                <div className="section-header">
+                    <h2>Manage Officials</h2>
+                </div>
+                <form onSubmit={handleCreateOfficial} style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap', padding: '1rem', background: '#f8fafc', borderRadius: '8px' }}>
+                    <input type="text" placeholder="Name" required value={newOfficialName} onChange={(e) => setNewOfficialName(e.target.value)} style={{ padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }} />
+                    <input type="email" placeholder="Email" required value={newOfficialEmail} onChange={(e) => setNewOfficialEmail(e.target.value)} style={{ padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }} />
+                    <input type="password" placeholder="Password" required minLength="6" value={newOfficialPassword} onChange={(e) => setNewOfficialPassword(e.target.value)} style={{ padding: '0.5rem', borderRadius: '4px', border: '1px solid #ccc' }} />
+                    <button type="submit" className="btn btn-primary">Create Official</button>
+                </form>
             </div>
 
             <div className="complaints-section">
@@ -171,7 +236,7 @@ export default function AdminDashboard() {
                                             )}
                                             {complaint.status === "Resolved" && complaint.resolutionNote && (
                                                 <div className="resolution-note">
-                                                    <strong>Admin Note:</strong> {complaint.resolutionNote}
+                                                    <strong>Resolution Note:</strong> {complaint.resolutionNote}
                                                 </div>
                                             )}
                                         </div>
@@ -225,6 +290,15 @@ export default function AdminDashboard() {
                                                 Reopen
                                             </button>
                                         )}
+                                        <div style={{ marginTop: '0.5rem', borderTop: '1px solid #eee', paddingTop: '0.5rem' }}>
+                                            <button
+                                                className="btn-action reopen"
+                                                style={{ background: '#ef4444', width: '100%' }}
+                                                onClick={() => handleDelete(complaint.id)}
+                                            >
+                                                Delete
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}

@@ -109,6 +109,11 @@ app.post('/api/auth/login', async (req, res) => {
             return res.status(401).json({ message: 'Invalid email or password' });
         }
 
+        // Prevent officials from logging in via citizen portal
+        if (user.role === 'official') {
+            return res.status(403).json({ message: 'Officials must login via the official portal' });
+        }
+
         const isMatch = await user.matchPassword(password);
         if (!isMatch) {
             return res.status(401).json({ message: 'Invalid email or password' });
@@ -132,13 +137,80 @@ app.post('/api/auth/login', async (req, res) => {
     }
 });
 
+// POST /api/auth/official-login
+app.post('/api/auth/official-login', async (req, res) => {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+        return res.status(400).json({ message: 'Please provide email and password' });
+    }
+
+    try {
+        const user = await User.findOne({ email: email.toLowerCase() });
+        if (!user) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+        }
+
+        // Only allow officials to login through this portal
+        if (user.role !== 'official') {
+            return res.status(403).json({ message: 'Access denied. This portal is for officials only.' });
+        }
+
+        const isMatch = await user.matchPassword(password);
+        if (!isMatch) {
+            return res.status(401).json({ message: 'Invalid email or password' });
+        }
+
+        const token = jwt.sign(
+            { id: user._id, email: user.email, role: user.role },
+            JWT_SECRET,
+            { expiresIn: '8h' }
+        );
+
+        res.json({
+            message: 'Official login successful',
+            role: user.role,
+            token,
+            user: { name: user.name, email: user.email }
+        });
+    } catch (error) {
+        console.error('Official Login Error:', error.message);
+        res.status(500).json({ message: 'Server error during official login' });
+    }
+});
+
+// POST /api/admin/officials (Admin only)
+app.post('/api/admin/officials', protect, async (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied: Admins only' });
+    }
+
+    const { name, email, password } = req.body;
+    if (!name || !email || !password) {
+        return res.status(400).json({ message: 'Please provide name, email and password' });
+    }
+
+    try {
+        const existingUser = await User.findOne({ email: email.toLowerCase() });
+        if (existingUser) {
+            return res.status(400).json({ message: 'User already exists with this email' });
+        }
+
+        const official = await User.create({ name, email, password, role: 'official' });
+        res.status(201).json({ message: 'Official created successfully', official: { id: official._id, name: official.name, email: official.email } });
+    } catch (error) {
+        console.error('Create Official Error:', error.message);
+        res.status(500).json({ message: 'Server error during official creation' });
+    }
+});
+
 // ─── Complaint Routes ──────────────────────────────────────────────────────────
 
 // GET /api/complaints  (protected)
 app.get('/api/complaints', protect, async (req, res) => {
     try {
         let complaints;
-        if (req.user.role === 'admin') {
+        if (req.user.role === 'admin' || req.user.role === 'official') {
             complaints = await Complaint.find().sort({ createdAt: -1 });
         } else {
             complaints = await Complaint.find({ userEmail: req.user.email }).sort({ createdAt: -1 });
@@ -156,7 +228,8 @@ app.get('/api/complaints', protect, async (req, res) => {
             userEmail: c.userEmail,
             beforeImage: c.beforeImage,
             afterImage: c.afterImage,
-            resolutionNote: c.resolutionNote
+            resolutionNote: c.resolutionNote,
+            updatedBy: c.updatedBy
         }));
 
         res.json(formatted);
@@ -169,6 +242,11 @@ app.get('/api/complaints', protect, async (req, res) => {
 // POST /api/complaints  (protected)
 app.post('/api/complaints', protect, upload.single('beforeImage'), async (req, res) => {
     const { title, category, description, location } = req.body;
+
+    // Strict role-check: Only citizens can submit complaints
+    if (req.user.role !== 'citizen') {
+        return res.status(403).json({ message: 'Access denied: Only citizens can submit complaints' });
+    }
 
     let beforeImage = null;
     if (req.file) {
@@ -206,10 +284,10 @@ app.post('/api/complaints', protect, upload.single('beforeImage'), async (req, r
     }
 });
 
-// PATCH /api/complaints/:id/status  (admin only)
+// PATCH /api/complaints/:id/status  (admin and official only)
 app.patch('/api/complaints/:id/status', protect, upload.single('afterImage'), async (req, res) => {
-    if (req.user.role !== 'admin') {
-        return res.status(403).json({ message: 'Access denied: Admins only' });
+    if (req.user.role !== 'admin' && req.user.role !== 'official') {
+        return res.status(403).json({ message: 'Access denied: Admins and Officials only' });
     }
 
     const { status, resolutionNote } = req.body;
@@ -224,7 +302,7 @@ app.patch('/api/complaints/:id/status', protect, upload.single('afterImage'), as
     }
 
     try {
-        const updateData = { status };
+        const updateData = { status, updatedBy: req.user.id };
         if (status === 'Resolved') {
             if (afterImage !== undefined) updateData.afterImage = afterImage;
             if (resolutionNote !== undefined) updateData.resolutionNote = resolutionNote;
@@ -247,11 +325,30 @@ app.patch('/api/complaints/:id/status', protect, upload.single('afterImage'), as
             location: complaint.location,
             status: complaint.status,
             date: complaint.createdAt.toISOString().split('T')[0],
-            userEmail: complaint.userEmail
+            userEmail: complaint.userEmail,
+            updatedBy: complaint.updatedBy
         });
     } catch (error) {
         console.error('Update Status Error:', error.message);
         res.status(500).json({ message: 'Failed to update complaint status' });
+    }
+});
+
+// DELETE /api/complaints/:id  (admin only)
+app.delete('/api/complaints/:id', protect, async (req, res) => {
+    if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'Access denied: Admins only' });
+    }
+
+    try {
+        const complaint = await Complaint.findByIdAndDelete(req.params.id);
+        if (!complaint) {
+            return res.status(404).json({ message: 'Complaint not found' });
+        }
+        res.json({ message: 'Complaint deleted successfully' });
+    } catch (error) {
+        console.error('Delete Complaint Error:', error.message);
+        res.status(500).json({ message: 'Failed to delete complaint' });
     }
 });
 

@@ -3,24 +3,26 @@
 }
 
 .hero {
-    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-    padding: 5rem 0;
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    padding: 6rem 0;
     text-align: center;
     margin-bottom: 3rem;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: none;
+    color: white;
 }
 
 .hero h1 {
-    font-size: 3rem;
+    font-size: 3.5rem;
     font-weight: 800;
     margin-bottom: 1.5rem;
-    color: var(--text-color);
+    color: #ffffff;
     letter-spacing: -0.05em;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .hero p {
     font-size: 1.25rem;
-    color: var(--text-muted);
+    color: #e0f2fe;
     max-width: 600px;
     margin: 0 auto 2.5rem;
 }
@@ -29,6 +31,28 @@
     display: flex;
     gap: 1rem;
     justify-content: center;
+}
+
+.hero .btn-primary {
+    background-color: #ffffff;
+    color: #1e3a8a;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    border: 1px solid transparent;
+}
+
+.hero .btn-primary:hover {
+    background-color: #f8fafc;
+}
+
+.hero .btn-outline {
+    border-color: rgba(255, 255, 255, 0.8);
+    color: #ffffff;
+}
+
+.hero .btn-outline:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: #ffffff;
 }
 
 .btn-lg {
